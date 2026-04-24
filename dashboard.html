@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Life Dashboard</title>
+    <style>
+        /* ── Custom Properties ─────────────────────────────────────────── */
+        :root {
+            /* Colours */
+            --color-bg: #0f1117;
+            --color-surface: #1a1d27;
+            --color-surface-alt: #22263a;
+            --color-border: #2e3250;
+            --color-text: #e2e8f0;
+            --color-text-muted: #8892a4;
+            --color-accent: #6c8ef5;
+            --color-accent-hover: #8aaaf8;
+            --color-success: #4ade80;
+            --color-danger: #f87171;
+            --color-warning: #fbbf24;
+
+            /* Spacing */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+
+            /* Typography */
+            --font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            --font-size-sm: 0.875rem;
+            --font-size-base: 1rem;
+            --font-size-lg: 1.25rem;
+            --font-size-xl: 1.5rem;
+            --font-size-2xl: 2rem;
+            --font-size-3xl: 3rem;
+
+            /* Radii */
+            --radius-sm: 0.375rem;
+            --radius-md: 0.625rem;
+            --radius-lg: 1rem;
+
+            /* Shadows */
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ── Reset ─────────────────────────────────────────────────────── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ── Base ──────────────────────────────────────────────────────── */
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            font-family: var(--font-family);
+            font-size: var(--font-size-base);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: var(--space-lg);
+        }
+
+        /* ── Page Grid ─────────────────────────────────────────────────── */
+        /*
+      ┌─────────────────────────────────┐
+      │         Greeting Widget         │  ← full width (span 2)
+      ├─────────────────┬───────────────┤
+      │   Focus Timer   │  Quick Links  │  ← two columns
+      ├─────────────────┴───────────────┤
+      │           To-Do List            │  ← full width (span 2)
+      └─────────────────────────────────┘
+    */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto auto auto;
+            grid-template-areas:
+                "greeting greeting"
+                "timer    links"
+                "todo     todo";
+            gap: var(--space-lg);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ── Widget Base ───────────────────────────────────────────────── */
+        .widget {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-md);
+        }
+
+        .widget-title {
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--color-text-muted);
+            margin-bottom: var(--space-md);
+        }
+
+        /* ── Grid Area Assignments ─────────────────────────────────────── */
+        #greeting {
+            grid-area: greeting;
+        }
+
+        #timer {
+            grid-area: timer;
+        }
+
+        #links {
+            grid-area: links;
+        }
+
+        #todo {
+            grid-area: todo;
+        }
+
+        /* ── Greeting Widget ───────────────────────────────────────────── */
+        #greeting {
+            text-align: center;
+            padding: var(--space-2xl) var(--space-xl);
+        }
+
+        #greeting .greeting-text {
+            font-size: var(--font-size-3xl);
+            font-weight: 700;
+            color: var(--color-text);
+            margin-bottom: var(--space-sm);
+        }
+
+        #greeting .greeting-time {
+            font-size: var(--font-size-2xl);
+            font-weight: 300;
+            color: var(--color-accent);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.04em;
+        }
+
+        #greeting .greeting-date {
+            font-size: var(--font-size-lg);
+            color: var(--color-text-muted);
+            margin-top: var(--space-xs);
+        }
+
+        /* ── Timer Widget ──────────────────────────────────────────────── */
+        #timer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        #timer .timer-display {
+            font-size: var(--font-size-3xl);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.06em;
+            color: var(--color-text);
+        }
+
+        #timer .timer-controls {
+            display: flex;
+            gap: var(--space-sm);
+        }
+
+        /* ── To-Do Widget ──────────────────────────────────────────────── */
+        #todo .todo-form {
+            display: flex;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+        }
+
+        #todo .todo-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+        #todo .todo-empty {
+            color: var(--color-text-muted);
+            font-size: var(--font-size-sm);
+            text-align: center;
+            padding: var(--space-lg) 0;
+        }
+
+        /* ── Links Widget ──────────────────────────────────────────────── */
+        #links .links-form {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+        }
+
+        #links .links-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+        }
+
+        #links .links-empty {
+            color: var(--color-text-muted);
+            font-size: var(--font-size-sm);
+            text-align: center;
+            padding: var(--space-lg) 0;
+        }
+
+        /* ── Shared Form Controls ──────────────────────────────────────── */
+        input[type="text"],
+        input[type="url"] {
+            flex: 1;
+            background-color: var(--color-surface-alt);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            color: var(--color-text);
+            font-family: var(--font-family);
+            font-size: var(--font-size-base);
+            padding: var(--space-sm) var(--space-md);
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        input[type="text"]:focus,
+        input[type="url"]:focus {
+            border-color: var(--color-accent);
+        }
+
+        input[type="text"]::placeholder,
+        input[type="url"]::placeholder {
+            color: var(--color-text-muted);
+        }
+
+        /* ── Buttons ───────────────────────────────────────────────────── */
+        button {
+            cursor: pointer;
+            font-family: var(--font-family);
+            font-size: var(--font-size-base);
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: var(--space-sm) var(--space-md);
+            transition: background-color 0.15s, opacity 0.15s;
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background-color: var(--color-accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--color-accent-hover);
+        }
+
+        .btn-ghost {
+            background-color: transparent;
+            color: var(--color-text-muted);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-ghost:hover:not(:disabled) {
+            color: var(--color-text);
+            border-color: var(--color-text-muted);
+        }
+
+        .btn-danger {
+            background-color: transparent;
+            color: var(--color-danger);
+            border: 1px solid transparent;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background-color: rgba(248, 113, 113, 0.1);
+        }
+
+        .btn-icon {
+            padding: var(--space-xs) var(--space-sm);
+            font-size: var(--font-size-sm);
+            line-height: 1;
+        }
+
+        /* ── Validation Messages ───────────────────────────────────────── */
+        .validation-msg {
+            font-size: var(--font-size-sm);
+            color: var(--color-danger);
+            margin-top: var(--space-xs);
+            min-height: 1.2em;
+        }
+
+        /* ── Responsive — single column below 640px ────────────────────── */
+        @media (max-width: 640px) {
+            body {
+                padding: var(--space-md);
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "greeting"
+                    "timer"
+                    "links"
+                    "todo";
+                gap: var(--space-md);
+            }
+
+            #greeting .greeting-text {
+                font-size: var(--font-size-2xl);
+            }
+
+            #greeting .greeting-time {
+                font-size: var(--font-size-xl);
+            }
+
+            #timer .timer-display {
+                font-size: var(--font-size-2xl);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="dashboard-grid">
+
+        <!-- Greeting Widget -->
+        <section id="greeting" class="widget" aria-label="Greeting">
+            <p class="greeting-text">Good morning</p>
+            <p class="greeting-time">00:00:00</p>
+            <p class="greeting-date">Monday, January 1 2025</p>
+        </section>
+
+        <!-- Focus Timer Widget -->
+        <section id="timer" class="widget" aria-label="Focus Timer">
+            <p class="widget-title">Focus Timer</p>
+            <p class="timer-display">25:00</p>
+            <div class="timer-controls">
+                <button class="btn-primary" id="timer-start">▶ Start</button>
+                <button class="btn-ghost" id="timer-stop">⏸ Stop</button>
+                <button class="btn-ghost" id="timer-reset">↺ Reset</button>
+            </div>
+        </section>
+
+        <!-- Quick Links Widget -->
+        <section id="links" class="widget" aria-label="Quick Links">
+            <p class="widget-title">Quick Links</p>
+            <div class="links-form">
+                <input type="text" id="links-label-input" placeholder="Label" aria-label="Link label" />
+                <input type="url" id="links-url-input" placeholder="https://example.com" aria-label="Link URL" />
+                <button class="btn-primary" id="links-add-btn">+ Add</button>
+                <p class="validation-msg" id="links-validation" aria-live="polite"></p>
+            </div>
+            <div class="links-grid" id="links-list" aria-label="Saved links"></div>
+            <p class="links-empty" id="links-empty">No links yet — add one above.</p>
+        </section>
+
+        <!-- To-Do List Widget -->
+        <section id="todo" class="widget" aria-label="To-Do List">
+            <p class="widget-title">To-Do List</p>
+            <div class="todo-form">
+                <input type="text" id="todo-input" placeholder="Add a task…" aria-label="New task title" />
+                <button class="btn-primary" id="todo-add-btn">+ Add</button>
+            </div>
+            <p class="validation-msg" id="todo-validation" aria-live="polite"></p>
+            <ul class="todo-list" id="todo-list" aria-label="Task list"></ul>
+            <p class="todo-empty" id="todo-empty">No tasks yet — add one above.</p>
+        </section>
+
+    </main>
+
+    <script>
+        // StorageService — thin localStorage wrapper with graceful degradation
+        const StorageService = (() => {
+            return {
+                get(key) {
+                    try {
+                        const raw = localStorage.getItem(key);
+                        if (raw === null) return null;
+                        return JSON.parse(raw);
+                    } catch {
+                        return null;
+                    }
+                },
+                set(key, value) {
+                    try {
+                        localStorage.setItem(key, JSON.stringify(value));
+                    } catch {
+                        // storage unavailable or quota exceeded — degrade silently
+                    }
+                },
+                remove(key) {
+                    try {
+                        localStorage.removeItem(key);
+                    } catch {
+                        // degrade silently
+                    }
+                }
+            };
+        })();
+    </script>
+
+    <script>
+        // GreetingWidget — live clock, date, and time-of-day greeting
+        const GreetingWidget = (() => {
+            function getGreeting(hour) {
+                if (hour >= 5 && hour <= 11) return 'Good morning';
+                if (hour >= 12 && hour <= 17) return 'Good afternoon';
+                if (hour >= 18 && hour <= 21) return 'Good evening';
+                return 'Good night';
+            }
+
+            function tick(els) {
+                const now = new Date();
+                const hour = now.getHours();
+
+                // Time: HH:MM:SS
+                const hh = String(hour).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                const ss = String(now.getSeconds()).padStart(2, '0');
+                els.time.textContent = `${hh}:${mm}:${ss}`;
+
+                // Date: "Monday, July 14 2025"
+                els.date.textContent = now.toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    month: 'long',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+
+                // Greeting
+                els.greeting.textContent = getGreeting(hour);
+            }
+
+            return {
+                init(containerEl) {
+                    const els = {
+                        greeting: containerEl.querySelector('.greeting-text'),
+                        time: containerEl.querySelector('.greeting-time'),
+                        date: containerEl.querySelector('.greeting-date')
+                    };
+                    tick(els);
+                    setInterval(() => tick(els), 1000);
+                }
+            };
+        })();
+    </script>
+
+    <script>
+        // TimerWidget — 25-minute Pomodoro-style countdown timer
+        const TimerWidget = (() => {
+            const INITIAL_SECONDS = 1500; // 25 minutes
+
+            function renderTime(seconds) {
+                const mm = Math.floor(seconds / 60);
+                const ss = seconds % 60;
+                return `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+            }
+
+            return {
+                init(containerEl) {
+                    let remaining = INITIAL_SECONDS;
+                    let intervalId = null;
+
+                    const displayEl = containerEl.querySelector('.timer-display');
+                    const startBtn = containerEl.querySelector('#timer-start');
+                    const stopBtn = containerEl.querySelector('#timer-stop');
+                    const resetBtn = containerEl.querySelector('#timer-reset');
+
+                    function render() {
+                        displayEl.textContent = renderTime(remaining);
+                    }
+
+                    function notify() {
+                        alert("Time's up!");
+                        try {
+                            const ctx = new AudioContext();
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.connect(gain);
+                            gain.connect(ctx.destination);
+                            osc.frequency.value = 880;
+                            gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+                            osc.start(ctx.currentTime);
+                            osc.stop(ctx.currentTime + 0.8);
+                        } catch (_) {
+                            // AudioContext unavailable — alert is sufficient
+                        }
+                    }
+
+                    function stop() {
+                        clearInterval(intervalId);
+                        intervalId = null;
+                        startBtn.disabled = false;
+                    }
+
+                    function tick() {
+                        remaining -= 1;
+                        render();
+                        if (remaining <= 0) {
+                            stop();
+                            notify();
+                        }
+                    }
+
+                    function start() {
+                        if (intervalId !== null) return; // already running
+                        startBtn.disabled = true;
+                        intervalId = setInterval(tick, 1000);
+                    }
+
+                    function reset() {
+                        stop();
+                        remaining = INITIAL_SECONDS;
+                        render();
+                    }
+
+                    startBtn.addEventListener('click', start);
+                    stopBtn.addEventListener('click', stop);
+                    resetBtn.addEventListener('click', reset);
+
+                    // Initialise display to 25:00
+                    render();
+                }
+            };
+        })();
+    </script>
+
+    <script>
+        // TodoWidget — full CRUD task management with localStorage persistence
+        const TodoWidget = (() => {
+            const STORAGE_KEY = 'tld_tasks';
+
+            // ── Helpers ────────────────────────────────────────────────────
+
+            function validateTitle(str) {
+                return typeof str === 'string' && str.trim().length > 0;
+            }
+
+            function generateId() {
+                if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+                    return crypto.randomUUID();
+                }
+                return Date.now().toString() + Math.random().toString(36).slice(2);
+            }
+
+            function createTask(title) {
+                return {
+                    id: generateId(),
+                    title: title.trim(),
+                    completed: false,
+                    createdAt: Date.now(),
+                };
+            }
+
+            return {
+                init(containerEl) {
+                    // Load persisted tasks or start with empty array
+                    let tasks = StorageService.get(STORAGE_KEY) || [];
+
+                    // DOM refs
+                    const inputEl = containerEl.querySelector('#todo-input');
+                    const addBtn = containerEl.querySelector('#todo-add-btn');
+                    const validationEl = containerEl.querySelector('#todo-validation');
+                    const listEl = containerEl.querySelector('#todo-list');
+                    const emptyEl = containerEl.querySelector('#todo-empty');
+
+                    // ── Persistence ────────────────────────────────────────
+
+                    function save() {
+                        StorageService.set(STORAGE_KEY, tasks);
+                    }
+
+                    // ── CRUD ───────────────────────────────────────────────
+
+                    function addTask(title) {
+                        if (!validateTitle(title)) return false;
+                        tasks.push(createTask(title));
+                        save();
+                        render();
+                        return true;
+                    }
+
+                    function editTask(id, newTitle) {
+                        if (!validateTitle(newTitle)) return false;
+                        const task = tasks.find(t => t.id === id);
+                        if (!task) return false;
+                        task.title = newTitle.trim();
+                        save();
+                        render();
+                        return true;
+                    }
+
+                    function toggleTask(id) {
+                        const task = tasks.find(t => t.id === id);
+                        if (!task) return;
+                        task.completed = !task.completed;
+                        save();
+                        render();
+                    }
+
+                    function deleteTask(id) {
+                        tasks = tasks.filter(t => t.id !== id);
+                        save();
+                        render();
+                    }
+
+                    // ── Render ─────────────────────────────────────────────
+
+                    function render() {
+                        listEl.innerHTML = '';
+                        emptyEl.style.display = tasks.length === 0 ? '' : 'none';
+
+                        tasks.forEach(task => {
+                            const li = document.createElement('li');
+                            li.style.cssText = 'display:flex;align-items:center;gap:0.5rem;';
+
+                            // Toggle button (checkbox-style)
+                            const toggleBtn = document.createElement('button');
+                            toggleBtn.className = 'btn-ghost btn-icon';
+                            toggleBtn.setAttribute('aria-label', task.completed ? 'Mark incomplete' : 'Mark complete');
+                            toggleBtn.textContent = task.completed ? '✓' : '○';
+                            toggleBtn.addEventListener('click', () => toggleTask(task.id));
+
+                            // Title span
+                            const titleSpan = document.createElement('span');
+                            titleSpan.style.cssText = `flex:1;${task.completed ? 'text-decoration:line-through;color:var(--color-text-muted);' : ''}`;
+                            titleSpan.textContent = task.title;
+
+                            // Edit button
+                            const editBtn = document.createElement('button');
+                            editBtn.className = 'btn-ghost btn-icon';
+                            editBtn.setAttribute('aria-label', 'Edit task');
+                            editBtn.textContent = '✎';
+                            editBtn.dataset.taskId = task.id;
+                            editBtn.addEventListener('click', () => {
+                                // Replace title span with inline edit input
+                                const editInput = document.createElement('input');
+                                editInput.type = 'text';
+                                editInput.value = task.title;
+                                editInput.style.cssText = 'flex:1;';
+                                editInput.setAttribute('aria-label', 'Edit task title');
+
+                                const editError = document.createElement('span');
+                                editError.style.cssText = 'color:var(--color-danger);font-size:var(--font-size-sm);display:block;';
+
+                                const confirmBtn = document.createElement('button');
+                                confirmBtn.className = 'btn-primary btn-icon';
+                                confirmBtn.setAttribute('aria-label', 'Confirm edit');
+                                confirmBtn.textContent = '✓';
+
+                                const cancelBtn = document.createElement('button');
+                                cancelBtn.className = 'btn-ghost btn-icon';
+                                cancelBtn.setAttribute('aria-label', 'Cancel edit');
+                                cancelBtn.textContent = '✕';
+
+                                // Swap title span for input + error
+                                li.replaceChild(editInput, titleSpan);
+                                li.insertBefore(editError, editBtn);
+
+                                // Hide original edit/delete buttons, show confirm/cancel
+                                editBtn.style.display = 'none';
+                                deleteBtn.style.display = 'none';
+                                li.insertBefore(confirmBtn, editBtn);
+                                li.insertBefore(cancelBtn, editBtn);
+
+                                editInput.focus();
+                                editInput.select();
+
+                                function confirmEdit() {
+                                    const newTitle = editInput.value;
+                                    if (!validateTitle(newTitle)) {
+                                        editError.textContent = 'Title cannot be empty.';
+                                        editInput.focus();
+                                        return;
+                                    }
+                                    editTask(task.id, newTitle);
+                                }
+
+                                function cancelEdit() {
+                                    render();
+                                }
+
+                                confirmBtn.addEventListener('click', confirmEdit);
+                                cancelBtn.addEventListener('click', cancelEdit);
+                                editInput.addEventListener('keydown', e => {
+                                    if (e.key === 'Enter') confirmEdit();
+                                    if (e.key === 'Escape') cancelEdit();
+                                });
+                            });
+
+                            // Delete button
+                            const deleteBtn = document.createElement('button');
+                            deleteBtn.className = 'btn-danger btn-icon';
+                            deleteBtn.setAttribute('aria-label', 'Delete task');
+                            deleteBtn.textContent = '✕';
+                            deleteBtn.addEventListener('click', () => deleteTask(task.id));
+
+                            li.appendChild(toggleBtn);
+                            li.appendChild(titleSpan);
+                            li.appendChild(editBtn);
+                            li.appendChild(deleteBtn);
+                            listEl.appendChild(li);
+                        });
+                    }
+
+                    // ── Event: Add task ────────────────────────────────────
+
+                    function handleAdd() {
+                        const title = inputEl.value;
+                        if (addTask(title)) {
+                            inputEl.value = '';
+                            validationEl.textContent = '';
+                        } else {
+                            validationEl.textContent = 'Task title cannot be empty.';
+                        }
+                    }
+
+                    addBtn.addEventListener('click', handleAdd);
+                    inputEl.addEventListener('keydown', e => {
+                        if (e.key === 'Enter') handleAdd();
+                    });
+
+                    // Initial render
+                    render();
+                }
+            };
+        })();
+    </script>
+
+    <script>
+        // LinksWidget — quick-link CRUD with localStorage persistence
+        const LinksWidget = (() => {
+            const STORAGE_KEY = 'tld_links';
+
+            // ── Helpers ────────────────────────────────────────────────────
+
+            function validateUrl(str) {
+                if (typeof str !== 'string' || str.trim().length === 0) return false;
+                try {
+                    new URL(str);
+                    return true;
+                } catch {
+                    return false;
+                }
+            }
+
+            function validateLabel(str) {
+                return typeof str === 'string' && str.trim().length > 0;
+            }
+
+            function generateId() {
+                if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+                    return crypto.randomUUID();
+                }
+                return Date.now().toString() + Math.random().toString(36).slice(2);
+            }
+
+            function createLink(label, url) {
+                return {
+                    id: generateId(),
+                    label: label.trim(),
+                    url: url.trim(),
+                };
+            }
+
+            return {
+                init(containerEl) {
+                    // Load persisted links or start with empty array
+                    let links = StorageService.get(STORAGE_KEY) || [];
+
+                    // DOM refs
+                    const labelInputEl = containerEl.querySelector('#links-label-input');
+                    const urlInputEl = containerEl.querySelector('#links-url-input');
+                    const addBtn = containerEl.querySelector('#links-add-btn');
+                    const validationEl = containerEl.querySelector('#links-validation');
+                    const listEl = containerEl.querySelector('#links-list');
+                    const emptyEl = containerEl.querySelector('#links-empty');
+
+                    // ── Persistence ────────────────────────────────────────
+
+                    function save() {
+                        StorageService.set(STORAGE_KEY, links);
+                    }
+
+                    // ── CRUD ───────────────────────────────────────────────
+
+                    function addLink(label, url) {
+                        if (!validateLabel(label)) {
+                            validationEl.textContent = 'Label cannot be empty.';
+                            return false;
+                        }
+                        if (!validateLabel(url)) {
+                            validationEl.textContent = 'URL cannot be empty.';
+                            return false;
+                        }
+                        if (!validateUrl(url)) {
+                            validationEl.textContent = 'Please enter a valid URL (e.g. https://example.com).';
+                            return false;
+                        }
+                        links.push(createLink(label, url));
+                        save();
+                        render();
+                        return true;
+                    }
+
+                    function deleteLink(id) {
+                        links = links.filter(l => l.id !== id);
+                        save();
+                        render();
+                    }
+
+                    // ── Render ─────────────────────────────────────────────
+
+                    function render() {
+                        listEl.innerHTML = '';
+                        emptyEl.style.display = links.length === 0 ? '' : 'none';
+
+                        links.forEach(link => {
+                            const wrapper = document.createElement('div');
+                            wrapper.style.cssText = 'display:inline-flex;align-items:center;gap:0.25rem;';
+
+                            // Link button — opens URL in new tab
+                            const linkBtn = document.createElement('button');
+                            linkBtn.className = 'btn-ghost';
+                            linkBtn.textContent = link.label;
+                            linkBtn.setAttribute('aria-label', `Open ${link.label}`);
+                            linkBtn.addEventListener('click', () => {
+                                window.open(link.url, '_blank', 'noopener,noreferrer');
+                            });
+
+                            // Delete button
+                            const deleteBtn = document.createElement('button');
+                            deleteBtn.className = 'btn-danger btn-icon';
+                            deleteBtn.setAttribute('aria-label', `Delete ${link.label}`);
+                            deleteBtn.textContent = '✕';
+                            deleteBtn.addEventListener('click', () => deleteLink(link.id));
+
+                            wrapper.appendChild(linkBtn);
+                            wrapper.appendChild(deleteBtn);
+                            listEl.appendChild(wrapper);
+                        });
+                    }
+
+                    // ── Event: Add link ────────────────────────────────────
+
+                    function handleAdd() {
+                        const label = labelInputEl.value;
+                        const url = urlInputEl.value;
+                        if (addLink(label, url)) {
+                            labelInputEl.value = '';
+                            urlInputEl.value = '';
+                            validationEl.textContent = '';
+                        }
+                    }
+
+                    addBtn.addEventListener('click', handleAdd);
+                    urlInputEl.addEventListener('keydown', e => {
+                        if (e.key === 'Enter') handleAdd();
+                    });
+
+                    // Initial render
+                    render();
+                }
+            };
+        })();
+    </script>
+
+    <script>
+        // Bootstrap — initialise all widgets in order on DOMContentLoaded
+        document.addEventListener('DOMContentLoaded', function () {
+            GreetingWidget.init(document.getElementById('greeting'));
+            TimerWidget.init(document.getElementById('timer'));
+            TodoWidget.init(document.getElementById('todo'));
+            LinksWidget.init(document.getElementById('links'));
+        });
+    </script>
+
+</body>
+
+</html>
